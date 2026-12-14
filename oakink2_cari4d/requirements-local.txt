@@ -1,4 +1,4 @@
-# Lightweight deps for Mac-side OakInk2 prep / compare UI (no CUDA CARI4D)
+# Lightweight deps for OakInk2 prep / compare UI / CARI4D input export
 numpy
 opencv-python-headless
 pillow
@@ -8,5 +8,8 @@ imageio-ffmpeg
 tqdm
 scipy
 joblib
-# torch: install CPU wheel separately if needed to unpickle OakInk2 annos
-# pip install torch --index-url https://download.pytorch.org/whl/cpu
+h5py
+mediapipe
+# torch: install CUDA/CPU wheel separately to unpickle OakInk2 annos
+# pip install torch --index-url https://download.pytorch.org/whl/cu124
+
