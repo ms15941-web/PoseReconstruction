@@ -19,9 +19,10 @@ CONDA_SH_DEFAULT="${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}"
 CONDA_ENV_DEFAULT="${CONDA_ENV:-cari4d}"
 REPO="$(pwd)"
 
-echo "Submitting cari4d_deps_install"
+echo "Submitting cari4d_deps_install (phased / separate packages)"
 echo "  partition=$PART account=$ACCT time=$TIME cpus=$CPUS mem=$MEM"
 echo "  repo=$REPO"
+echo "  (does NOT use bulk requirements.txt)"
 
 j=$(sbatch --parsable -J cari4d_deps \
   --partition="$PART" --account="$ACCT" --time="$TIME" \

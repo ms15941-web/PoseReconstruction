@@ -23,43 +23,26 @@
 ```bash
 cd /scratch/$USER/PoseReconstruction
 
-# 推荐：用 A100 sbatch 装（并行编译 + 只编 sm_80，比 interactive 快）
+# 推荐：A100 作业里「分阶段分开装」（不再 pip -r 整份 requirements）
 bash slurm/submit_install_cari4d_deps.sh
-# 看进度：
-#   tail -f logs/cari4d_deps-<JOBID>.out
+# 进度：tail -f logs/cari4d_deps-<JOBID>.out
 
-# 或已在 GPU 节点上直接装：
+# 或已在 GPU 节点：
 # conda activate cari4d && bash oakink2_cari4d/hpc/install_cari4d_deps.sh
 ```
 
-脚本已内置这些坑，不必再一个个手动装：
+安装顺序（脚本自动跑）：
 
-- `--no-build-isolation`（修 chumpy）
-- `KAOLIN_SKIP_DASH_BUILD=1`（免 Node.js）
-- `FORCE_CUDA=1`（有 GPU 时）
-- 先装 PyPI，再单独装 `git+` 包（避免一个失败整份中断）
-- 钉死 `mediapipe<0.10.21` 与 OpenCV 4.x / `numpy<2`
+0. pip / setuptools / ninja  
+1. 轻量 PyPI（numpy&lt;2、opencv4、videoio、einops、mediapipe…）  
+2. chumpy  
+3. smplfitter  
+4. nvdiffrast（编译）  
+5. pytorch3d（编译，最久）  
+6. kaolin（编译，跳过 Dash）  
+7. bps_torch + chamfer  
 
-> pip 的 dependency conflict **警告**可先忽略；以脚本末尾 Smoke check 为准。
-
-### 更推荐：官方 Docker 镜像 → Apptainer（免 conda 装一堆包）
-
-Torch **不能直接用 Docker**，用 Apptainer 拉同一镜像：
-
-```bash
-cd /scratch/$USER/PoseReconstruction
-
-# 1) 计算节点拉取（很大，需排队；产物 containers/cari4d.sif）
-bash slurm/submit_pull_cari4d_sif.sh
-# tail -f logs/cari4d_sif-<JOBID>.out
-
-# 2) 权重 / SMPL-H / export 仍放在宿主机仓库里（和以前一样）
-
-# 3) 用镜像跑完整推理（不再依赖 cari4d conda 里那些编译包）
-bash slurm/submit_cari4d_full_apptainer.sh
-```
-
-说明：镜像提供软件环境；OakInk 数据、FoundationPose/CoCoNet/SMPL-H 权重仍用你已下载到仓库的路径。
+某步失败可重跑同一脚本（已装的会跳过）。不要再用 `pip install -r CARI4D/requirements.txt`。
 
 按 `CARI4D/README.md` 继续：
 
