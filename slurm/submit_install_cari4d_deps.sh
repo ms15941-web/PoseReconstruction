@@ -30,7 +30,7 @@ j=$(sbatch --parsable -J cari4d_deps \
   --export=NONE \
   --output=logs/cari4d_deps-%j.out \
   --error=logs/cari4d_deps-%j.err \
-  --wrap="source ${CONDA_SH_DEFAULT} && conda activate ${CONDA_ENV_DEFAULT} && cd ${REPO} && export FORCE_CUDA=1 KAOLIN_SKIP_DASH_BUILD=1 MAX_JOBS=${CPUS} CMAKE_BUILD_PARALLEL_LEVEL=${CPUS} TORCH_CUDA_ARCH_LIST=8.0 && bash oakink2_cari4d/hpc/install_cari4d_deps.sh")
+  --wrap="source ${CONDA_SH_DEFAULT} && conda activate ${CONDA_ENV_DEFAULT} && cd ${REPO} && export MAX_JOBS=${CPUS} CMAKE_BUILD_PARALLEL_LEVEL=${CPUS} TORCH_CUDA_ARCH_LIST=8.0 && source oakink2_cari4d/hpc/setup_cuda_env.sh && bash oakink2_cari4d/hpc/install_cari4d_deps.sh")
 
 echo "cari4d_deps=$j"
 echo "logs: logs/cari4d_deps-${j}.out  logs/cari4d_deps-${j}.err"

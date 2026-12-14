@@ -15,18 +15,18 @@ REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT"
 FAILS=()
 
-export KAOLIN_SKIP_DASH_BUILD=1
-export MAX_JOBS="${MAX_JOBS:-8}"
-export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-$MAX_JOBS}"
-export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.0}"
+# Needed before compiling nvdiffrast / pytorch3d / kaolin
+# shellcheck disable=SC1091
+source "$REPO_ROOT/oakink2_cari4d/hpc/setup_cuda_env.sh" || {
+  echo "WARN: setup_cuda_env failed — PyPI steps may still work; CUDA ext builds will fail."
+}
 
 echo "============================================================"
 echo "CARI4D phased deps (separate installs)"
 echo "  python: $(which python)"
 python -c "import sys; print('  version:', sys.version.split()[0])"
-echo "  MAX_JOBS=$MAX_JOBS  TORCH_CUDA_ARCH_LIST=$TORCH_CUDA_ARCH_LIST"
+echo "  MAX_JOBS=${MAX_JOBS:-?}  TORCH_CUDA_ARCH_LIST=${TORCH_CUDA_ARCH_LIST:-?}  CUDA_HOME=${CUDA_HOME:-unset}"
 if python -c "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)" 2>/dev/null; then
-  export FORCE_CUDA=1
   python -c "import torch; print('  GPU:', torch.cuda.get_device_name(0))"
 else
   echo "  WARN: no CUDA — prefer: bash slurm/submit_install_cari4d_deps.sh"

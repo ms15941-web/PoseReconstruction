@@ -3,17 +3,15 @@
 # Run on A100 via: bash slurm/submit_install_cuda_exts.sh
 set -uo pipefail
 
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# shellcheck disable=SC1091
+source "$REPO_ROOT/oakink2_cari4d/hpc/setup_cuda_env.sh" || exit 1
+
 echo "============================================================"
 echo "CUDA extensions only: nvdiffrast -> pytorch3d -> kaolin"
 echo "  python: $(which python)"
 python -c "import torch; print('  torch', torch.__version__, 'cuda', torch.cuda.is_available()); print('  GPU', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)"
 echo "============================================================"
-
-export FORCE_CUDA=1
-export KAOLIN_SKIP_DASH_BUILD=1
-export MAX_JOBS="${MAX_JOBS:-8}"
-export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-$MAX_JOBS}"
-export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.0}"
 
 pip install -U pip setuptools wheel ninja
 
