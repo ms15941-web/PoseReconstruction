@@ -23,20 +23,22 @@
 ```bash
 source ~/miniconda3/bin/activate
 conda activate cari4d
-cd /scratch/$USER/PoseReconstruction   # 或你的仓库根目录
+cd /scratch/$USER/PoseReconstruction
 
-# 一键装（官方要求必须带 --no-build-isolation；会很久）
+# 必须在有 GPU 的节点上跑（interactive / A100）。会很久（pytorch3d/kaolin 要编译）。
 bash oakink2_cari4d/hpc/install_cari4d_deps.sh
-
-# 等价手动命令：
-# cd CARI4D
-# pip install -U pip setuptools wheel
-# pip install -r requirements.txt --no-build-isolation
 ```
 
-> 不要省略 `--no-build-isolation`，否则 `chumpy` 等旧包会在 build isolation 里炸。  
-> 整份 `requirements.txt` 是作者环境快照，pip 可能打印版本 conflict **警告**；只要 smoke check 的 import 通过，一般可继续跑。  
-> 更省事的完整环境：若集群支持 Docker/Singularity，可用官方镜像 `xiexh20/cari4d`。
+脚本已内置这些坑，不必再一个个手动装：
+
+- `--no-build-isolation`（修 chumpy）
+- `KAOLIN_SKIP_DASH_BUILD=1`（免 Node.js）
+- `FORCE_CUDA=1`（有 GPU 时）
+- 先装 PyPI，再单独装 `git+` 包（避免一个失败整份中断）
+- 钉死 `mediapipe<0.10.21` 与 OpenCV 4.x / `numpy<2`
+
+> pip 的 dependency conflict **警告**可先忽略；以脚本末尾 Smoke check 为准。  
+> 若集群支持容器：`docker pull xiexh20/cari4d` 更接近官方一键环境。
 
 按 `CARI4D/README.md` 继续：
 
