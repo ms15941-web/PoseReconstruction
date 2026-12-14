@@ -229,10 +229,20 @@ def main() -> None:
     args = parser.parse_args()
 
     project_root = Path(__file__).resolve().parents[1]
-    handler = make_handler(args.root, project_root)
+    root = args.root
+    if not root.is_absolute():
+        root = (Path.cwd() / root).resolve()
+    handler = make_handler(root, project_root)
     server = ThreadingHTTPServer((args.host, args.port), handler)
-    print(f"Open http://{args.host}:{args.port}")
-    print(f"Serving sequences under {args.root.resolve()}")
+    import socket
+
+    node = socket.gethostname()
+    print(f"Open http://127.0.0.1:{args.port}/  (on this node)")
+    print(f"Bound {args.host}:{args.port}")
+    print(f"Serving sequences under {root}")
+    print("If using Open OnDemand reverse proxy, try:")
+    print(f"  https://<YOUR-OOD-HOST>/rnode/{node}/{args.port}/")
+    print(f"  https://<YOUR-OOD-HOST>/node/{node}/{args.port}/")
     server.serve_forever()
 
 
