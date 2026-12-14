@@ -22,12 +22,21 @@ echo "============================================================"
 # --- env flags that prevent the errors you already hit ---
 export KAOLIN_SKIP_DASH_BUILD=1          # no Node.js / Dash UI needed for inference
 export FORCE_CUDA="${FORCE_CUDA:-}"
+# Parallel C++/CUDA compile (set by sbatch submit, or default here)
+export MAX_JOBS="${MAX_JOBS:-8}"
+export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-$MAX_JOBS}"
+# A100 only — skip compiling for every GPU arch (huge speedup)
+export TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-8.0}"
+
+echo "  MAX_JOBS=$MAX_JOBS  TORCH_CUDA_ARCH_LIST=$TORCH_CUDA_ARCH_LIST"
+echo "  KAOLIN_SKIP_DASH_BUILD=$KAOLIN_SKIP_DASH_BUILD"
+
 if python -c "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)" 2>/dev/null; then
   export FORCE_CUDA=1
   python -c "import torch; print('  GPU:', torch.cuda.get_device_name(0))"
 else
   echo "  WARN: torch.cuda not available — kaolin/pytorch3d may build CPU-only."
-  echo "  Prefer an A100 / GPU interactive node for this install."
+  echo "  Prefer: bash slurm/submit_install_cari4d_deps.sh"
 fi
 
 pip install -U pip setuptools wheel ninja

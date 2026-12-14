@@ -21,12 +21,15 @@
 ## A. 安装 CARI4D 依赖（A100 或 interactive）
 
 ```bash
-source ~/miniconda3/bin/activate
-conda activate cari4d
 cd /scratch/$USER/PoseReconstruction
 
-# 必须在有 GPU 的节点上跑（interactive / A100）。会很久（pytorch3d/kaolin 要编译）。
-bash oakink2_cari4d/hpc/install_cari4d_deps.sh
+# 推荐：用 A100 sbatch 装（并行编译 + 只编 sm_80，比 interactive 快）
+bash slurm/submit_install_cari4d_deps.sh
+# 看进度：
+#   tail -f logs/cari4d_deps-<JOBID>.out
+
+# 或已在 GPU 节点上直接装：
+# conda activate cari4d && bash oakink2_cari4d/hpc/install_cari4d_deps.sh
 ```
 
 脚本已内置这些坑，不必再一个个手动装：
