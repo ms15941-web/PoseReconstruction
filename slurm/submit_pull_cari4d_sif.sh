@@ -32,7 +32,7 @@ j=$(sbatch --parsable -J cari4d_sif \
   --export=NONE \
   --output=logs/cari4d_sif-%j.out \
   --error=logs/cari4d_sif-%j.err \
-  --wrap="cd ${REPO} && OUT_DIR=${OUT_DIR} bash oakink2_cari4d/hpc/pull_cari4d_sif.sh")
+  --wrap="mkdir -p ${OUT_DIR}/cache ${OUT_DIR}/tmp && export SINGULARITY_CACHEDIR=${OUT_DIR}/cache SINGULARITY_TMPDIR=${OUT_DIR}/tmp APPTAINER_CACHEDIR=${OUT_DIR}/cache APPTAINER_TMPDIR=${OUT_DIR}/tmp && cd ${REPO} && OUT_DIR=${OUT_DIR} bash oakink2_cari4d/hpc/pull_cari4d_sif.sh")
 
 echo "cari4d_sif=$j"
 echo "logs: logs/cari4d_sif-${j}.out"
