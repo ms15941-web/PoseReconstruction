@@ -40,8 +40,26 @@ bash slurm/submit_install_cari4d_deps.sh
 - 先装 PyPI，再单独装 `git+` 包（避免一个失败整份中断）
 - 钉死 `mediapipe<0.10.21` 与 OpenCV 4.x / `numpy<2`
 
-> pip 的 dependency conflict **警告**可先忽略；以脚本末尾 Smoke check 为准。  
-> 若集群支持容器：`docker pull xiexh20/cari4d` 更接近官方一键环境。
+> pip 的 dependency conflict **警告**可先忽略；以脚本末尾 Smoke check 为准。
+
+### 更推荐：官方 Docker 镜像 → Apptainer（免 conda 装一堆包）
+
+Torch **不能直接用 Docker**，用 Apptainer 拉同一镜像：
+
+```bash
+cd /scratch/$USER/PoseReconstruction
+
+# 1) 计算节点拉取（很大，需排队；产物 containers/cari4d.sif）
+bash slurm/submit_pull_cari4d_sif.sh
+# tail -f logs/cari4d_sif-<JOBID>.out
+
+# 2) 权重 / SMPL-H / export 仍放在宿主机仓库里（和以前一样）
+
+# 3) 用镜像跑完整推理（不再依赖 cari4d conda 里那些编译包）
+bash slurm/submit_cari4d_full_apptainer.sh
+```
+
+说明：镜像提供软件环境；OakInk 数据、FoundationPose/CoCoNet/SMPL-H 权重仍用你已下载到仓库的路径。
 
 按 `CARI4D/README.md` 继续：
 
