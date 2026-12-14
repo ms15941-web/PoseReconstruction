@@ -8,7 +8,8 @@ source "$(dirname "$0")/common.sh"
 PART="${PART:-${SBATCH_PARTITION:-c12m85-a100-1}}"
 ACCT="${ACCT:-${SBATCH_ACCOUNT:-cfg3_dsrp-2026fa}}"
 TIME="${TIME:-4:00:00}"
-CPUS="${CPUS:-16}"
+# c12m85-a100-1 nodes are small; 16 CPUs often fails — default 8 like other jobs
+CPUS="${CPUS:-8}"
 MEM="${MEM:-64G}"
 
 chmod +x oakink2_cari4d/hpc/*.sh 2>/dev/null || true
