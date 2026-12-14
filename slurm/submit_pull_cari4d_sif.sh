@@ -1,32 +1,38 @@
 #!/bin/bash
-# Pull official CARI4D Docker image -> Apptainer .sif on a compute node.
-# Usage: bash slurm/submit_pull_cari4d_sif.sh
+# sbatch: pull xiexh20/cari4d Docker image to Apptainer SIF on Scratch.
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
+# Pull needs network/disk, not GPU. Prefer a CPU partition if you have one;
+# otherwise same A100 partition without --gres (or with gpu:1 if scheduler requires it).
 PART="${PART:-${SBATCH_PARTITION:-c12m85-a100-1}}"
-# Pull is network/CPU heavy; GPU partition OK but interactive CPU also fine if available
 ACCT="${ACCT:-${SBATCH_ACCOUNT:-cfg3_dsrp-2026fa}}"
 TIME="${TIME:-2:00:00}"
+CPUS="${CPUS:-4}"
+MEM="${MEM:-32G}"
+# set NEED_GPU=1 if this partition requires a GPU to schedule
+NEED_GPU="${NEED_GPU:-1}"
 REPO="$(pwd)"
-IMG_DIR="${IMG_DIR:-$REPO/containers}"
-SIF="${SIF:-$IMG_DIR/cari4d.sif}"
-CACHE="${APPTAINER_CACHEDIR:-$REPO/containers/apptainer_cache}"
+OUT_DIR="${OUT_DIR:-/scratch/$USER/containers}"
 
-mkdir -p logs "$IMG_DIR" "$CACHE"
+mkdir -p logs
+chmod +x oakink2_cari4d/hpc/*.sh 2>/dev/null || true
 
 echo "Submitting cari4d_sif_pull"
-echo "  sif=$SIF"
-echo "  cache=$CACHE"
+echo "  sif -> $OUT_DIR/cari4d.sif"
 
-# Request 1 GPU so the job is accepted on c12m85-a100-1 (pull itself is CPU/network).
+GRES_ARGS=()
+if [ "$NEED_GPU" = "1" ]; then
+  GRES_ARGS=(--gres=gpu:1)
+fi
+
 j=$(sbatch --parsable -J cari4d_sif \
   --partition="$PART" --account="$ACCT" --time="$TIME" \
-  --gres=gpu:1 --cpus-per-task=4 --mem=32G \
+  "${GRES_ARGS[@]}" --cpus-per-task="$CPUS" --mem="$MEM" \
   --export=NONE \
   --output=logs/cari4d_sif-%j.out \
   --error=logs/cari4d_sif-%j.err \
-  --wrap="export APPTAINER_CACHEDIR=${CACHE} APPTAINER_TMPDIR=${CACHE}/tmp && mkdir -p \"\$APPTAINER_CACHEDIR\" \"\$APPTAINER_TMPDIR\" && cd ${IMG_DIR} && apptainer pull --force ${SIF} docker://xiexh20/cari4d:latest && ls -lh ${SIF}")
+  --wrap="cd ${REPO} && OUT_DIR=${OUT_DIR} bash oakink2_cari4d/hpc/pull_cari4d_sif.sh")
 
 echo "cari4d_sif=$j"
 echo "logs: logs/cari4d_sif-${j}.out"

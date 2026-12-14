@@ -20,29 +20,33 @@
 
 ## A. 安装 CARI4D 依赖（A100 或 interactive）
 
+### 推荐：官方 Docker → Apptainer（Torch 不能直接用 docker）
+
+作者环境最完整；Torch 用 Apptainer 拉镜像，免编译 pytorch3d/kaolin。
+
 ```bash
 cd /scratch/$USER/PoseReconstruction
 
-# 推荐：A100 作业里「分阶段分开装」（不再 pip -r 整份 requirements）
-bash slurm/submit_install_cari4d_deps.sh
-# 进度：tail -f logs/cari4d_deps-<JOBID>.out
+# 1) 拉镜像（一次性，放 /scratch/$USER/containers/cari4d.sif）
+CPUS=4 bash slurm/submit_pull_cari4d_sif.sh
+# tail -f logs/cari4d_sif-<JOBID>.out
 
-# 或已在 GPU 节点：
-# conda activate cari4d && bash oakink2_cari4d/hpc/install_cari4d_deps.sh
+# 2) 权重 / SMPL-H / export 仍放在仓库里（和以前一样）
+
+# 3) 用容器跑完整推理
+CPUS=8 bash slurm/submit_cari4d_full_apptainer.sh
 ```
 
-安装顺序（脚本自动跑）：
+### 备选：conda 分阶段安装（无容器时）
 
-0. pip / setuptools / ninja  
-1. 轻量 PyPI（numpy&lt;2、opencv4、videoio、einops、mediapipe…）  
-2. chumpy  
-3. smplfitter  
-4. nvdiffrast（编译）  
-5. pytorch3d（编译，最久）  
-6. kaolin（编译，跳过 Dash）  
-7. bps_torch + chamfer  
+```bash
+# Torch 无 cuda module：先 conda 装 nvcc，再编扩展
+conda activate cari4d
+conda install -y -c nvidia cuda-nvcc=12.4 cuda-cudart-dev=12.4
+CPUS=8 bash slurm/submit_install_cuda_exts.sh
+```
 
-某步失败可重跑同一脚本（已装的会跳过）。不要再用 `pip install -r CARI4D/requirements.txt`。
+不要再用 `pip install -r CARI4D/requirements.txt` 一整份。
 
 按 `CARI4D/README.md` 继续：
 
