@@ -23,18 +23,20 @@
 ```bash
 source ~/miniconda3/bin/activate
 conda activate cari4d
-cd ~/PoseReconstruction/CARI4D   # 或 /scratch/$USER/PoseReconstruction/CARI4D
+cd /scratch/$USER/PoseReconstruction   # 或你的仓库根目录
 
-pip install --upgrade pip
-# 若尚未装 CUDA torch：
-# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+# 一键装（官方要求必须带 --no-build-isolation；会很久）
+bash oakink2_cari4d/hpc/install_cari4d_deps.sh
 
-# 官方依赖很多，第一次会很久；失败就重复执行
-pip install -r requirements.txt --no-build-isolation
-
-# OakInk 导出额外需要
-pip install h5py mediapipe trimesh imageio imageio-ffmpeg
+# 等价手动命令：
+# cd CARI4D
+# pip install -U pip setuptools wheel
+# pip install -r requirements.txt --no-build-isolation
 ```
+
+> 不要省略 `--no-build-isolation`，否则 `chumpy` 等旧包会在 build isolation 里炸。  
+> 整份 `requirements.txt` 是作者环境快照，pip 可能打印版本 conflict **警告**；只要 smoke check 的 import 通过，一般可继续跑。  
+> 更省事的完整环境：若集群支持 Docker/Singularity，可用官方镜像 `xiexh20/cari4d`。
 
 按 `CARI4D/README.md` 继续：
 

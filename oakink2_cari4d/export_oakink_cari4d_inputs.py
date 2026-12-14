@@ -107,12 +107,28 @@ def normalize_mesh_unit(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     return m
 
 
+_MP_WARNED = False
+
+
 def mediapipe_coco17(bgr: np.ndarray) -> np.ndarray:
     """Return (17,3) COCO keypoints; zeros if mediapipe unavailable/fail."""
+    global _MP_WARNED
     out = np.zeros((17, 3), dtype=np.float64)
     try:
         import mediapipe as mp
     except ImportError:
+        if not _MP_WARNED:
+            print("WARN: mediapipe not installed; joints will be zeros. pip install 'mediapipe<0.10.21'")
+            _MP_WARNED = True
+        return out
+    # Newer mediapipe dropped mp.solutions; pin an older build for this path.
+    if not hasattr(mp, "solutions"):
+        if not _MP_WARNED:
+            print(
+                "WARN: this mediapipe build has no mp.solutions. "
+                "Fix: pip install 'mediapipe>=0.10.9,<0.10.21' then re-run export."
+            )
+            _MP_WARNED = True
         return out
     # MediaPipe Pose landmark -> COCO-ish subset mapping (approximate)
     # COCO: 0nose 1leye 2reye 3lear 4rear 5lsho 6rsho 7lelb 8relb 9lwri 10rwri

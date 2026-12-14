@@ -9,7 +9,7 @@ tqdm
 scipy
 joblib
 h5py
-mediapipe
+mediapipe>=0.10.9,<0.10.21
 # torch: install CUDA/CPU wheel separately to unpickle OakInk2 annos
 # pip install torch --index-url https://download.pytorch.org/whl/cu124
 
