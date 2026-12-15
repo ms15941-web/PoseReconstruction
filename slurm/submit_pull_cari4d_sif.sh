@@ -3,15 +3,14 @@
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
-# Pull needs network/disk, not GPU. Prefer a CPU partition if you have one;
-# otherwise same A100 partition without --gres (or with gpu:1 if scheduler requires it).
-PART="${PART:-${SBATCH_PARTITION:-c12m85-a100-1}}"
+# Pull needs CPU/disk/network, NOT GPU. Default: high-CPU partition.
+PART="${PART:-${SBATCH_PARTITION:-n2c48m24}}"
 ACCT="${ACCT:-${SBATCH_ACCOUNT:-cfg3_dsrp-2026fa}}"
-TIME="${TIME:-2:00:00}"
-CPUS="${CPUS:-4}"
-MEM="${MEM:-32G}"
-# set NEED_GPU=1 if this partition requires a GPU to schedule
-NEED_GPU="${NEED_GPU:-1}"
+TIME="${TIME:-4:00:00}"
+CPUS="${CPUS:-16}"
+MEM="${MEM:-48G}"
+# n2c48m24 is CPU-only — keep NEED_GPU=0
+NEED_GPU="${NEED_GPU:-0}"
 REPO="$(pwd)"
 OUT_DIR="${OUT_DIR:-/scratch/$USER/containers}"
 
@@ -19,6 +18,7 @@ mkdir -p logs
 chmod +x oakink2_cari4d/hpc/*.sh 2>/dev/null || true
 
 echo "Submitting cari4d_sif_pull"
+echo "  partition=$PART need_gpu=$NEED_GPU cpus=$CPUS time=$TIME"
 echo "  sif -> $OUT_DIR/cari4d.sif"
 
 GRES_ARGS=()
